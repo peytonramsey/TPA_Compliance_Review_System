@@ -1,0 +1,11 @@
+Package: tpacompliance
+Title: TPA Compliance Review System (ETL + Shiny Dashboard)
+Version: 1.0.0
+Authors@R: person("Peyton", "Ramsey", role = c("aut", "cre"))
+Description: Anonymized ETL pipeline and R Shiny dashboard for third-party administrator
+    (TPA) oversight at Nassau Financial Group: weighted checklist scoring, dollar-risk
+    flags and review history. Not an installable package; this file lists dependencies.
+Depends: R (>= 4.4)
+Imports: shiny, shinydashboard, DT, dplyr, lubridate, plotly, ggplot2, scales, purrr,
+    arrow, stringr
+Suggests: tidyverse, dbplyr, rmarkdown

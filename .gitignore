@@ -1,0 +1,21 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+.Renviron
+
+# Credentials (sourced by the ETL)
+.creds.R
+
+# Data: proprietary and never committed
+*.parquet
+*.RData
+*.rds
+last_update.txt
+data/
+
+# Rendered output
+etl/*.html
+etl/*.pdf
+etl/*.nb.html

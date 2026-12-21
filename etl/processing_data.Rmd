@@ -7,10 +7,11 @@ editor_options:
   chunk_output_type: inline
 ---
 ## Data Privacy Note
-# This repository contains anonymized code from a real insurance industry project. 
-# All proprietary data, credentials, and business-specific identifiers have been 
-# replaced with generic placeholders. The code structure and methodology remain 
-# unchanged to demonstrate technical capabilities.
+
+This is anonymized code from a production project at Nassau Financial Group. Proprietary
+data, credentials, schema names and business identifiers are replaced with placeholders
+(`insurance_data` schema, `demo_db`, the `AwsCloud` connector). It needs the internal data
+warehouse to run.
 
 ```{r vars}
 library(tidyverse)
@@ -23,11 +24,9 @@ options(scipen = 999)
 
 var1 <- "/home/user"
 source("~/.creds.R")
-aws_login_connect('demo_db', demo_passwd, 'dev')
+aws.db <- aws_login_connect('demo_db', demo_passwd, 'dev')  # AwsCloud: internal connector (placeholder)
 
-# Note: This script uses simulated data for demonstration purposes
-# Original implementation used proprietary insurance data
-set.seed(123)  # For reproducible sample data
+set.seed(123)  # Reproducible contract sampling (slice_sample below)
 
 ```
 
@@ -213,7 +212,8 @@ contract_sample <- unique(c(
 # Call the lookup function to create the data
 agent_name_role_lookup <- create_full_lookup(aws.db, contract_sample, cutoff_date)
 
-output_path = paste0(var1, "~/projects/insurance_dashboard/")
+output_path <- file.path(var1, "projects", "insurance_dashboard")
+dir.create(output_path, recursive = TRUE, showWarnings = FALSE)
 
 lookup_file <- file.path(output_path, "agent_name_role_lookup.parquet")
 write_parquet(agent_name_role_lookup, lookup_file)
@@ -433,7 +433,7 @@ annuity_values <- annv_v4 %>%
 
 ```{r data saves}
 
-data_file_prefix = "insurance_oversight_data_"
+data_file_prefix <- "insurance_oversight_data"
 
 # Save each dataset as separate parquet files
 write_parquet(transactions, file.path(output_path, paste0(data_file_prefix, "_transactions.parquet")))
@@ -443,6 +443,12 @@ write_parquet(automated_activity, file.path(output_path, paste0(data_file_prefix
 write_parquet(policies, file.path(output_path, paste0(data_file_prefix, "_policies.parquet")))
 write_parquet(annuity_values, file.path(output_path, paste0(data_file_prefix, "_annuity_values.parquet")))
 write_parquet(life_values, file.path(output_path, paste0(data_file_prefix, "_life_values.parquet")))
+
+# The dashboard loads all eight data frames from one .RData file (CONFIG$data_file,
+# overridable with the DATA_FILE environment variable).
+save(transactions, disbursements, claims, automated_activity, policies,
+     annuity_values, life_values, agent_name_role_lookup,
+     file = file.path(output_path, "insurance_data.RData"))
 
 ```
 
